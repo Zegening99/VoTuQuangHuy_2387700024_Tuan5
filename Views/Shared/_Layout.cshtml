@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="BookStore - Cửa hàng sách trực tuyến với hàng nghìn đầu sách chất lượng" />
+    <title>@ViewData["Title"] - BookStore</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <!-- Topbar -->
+    <div class="topbar">
+        <div class="container-fluid px-4">
+            <div class="d-flex align-items-center justify-content-between py-1">
+                <span class="topbar-text"><i class="fas fa-truck-fast me-1"></i> Miễn phí vận chuyển cho đơn từ 150.000₫</span>
+                <span class="topbar-text"><i class="fas fa-phone me-1"></i> Hotline: 1900 6034</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="main-header">
+        <div class="container-fluid px-4">
+            <div class="d-flex align-items-center justify-content-between py-3">
+                <!-- Logo -->
+                <a asp-controller="Home" asp-action="Index" class="brand-logo">
+                    <i class="fas fa-book-open me-2"></i>BookStore
+                </a>
+
+                <!-- Search -->
+                <form asp-controller="Home" asp-action="Index" method="get" class="search-form d-none d-md-flex">
+                    <input type="text" name="search" class="search-input" placeholder="Tìm kiếm sách, tác giả..." value="@ViewBag.SearchTerm" />
+                    <button type="submit" class="search-btn"><i class="fas fa-search"></i></button>
+                </form>
+
+                <!-- Nav links -->
+                <nav class="header-nav d-flex align-items-center gap-3">
+                    <a asp-controller="Home" asp-action="Index" class="nav-icon-link">
+                        <i class="fas fa-home"></i><span class="d-none d-lg-inline ms-1">Trang chủ</span>
+                    </a>
+                    <a asp-controller="Book" asp-action="Index" class="nav-icon-link">
+                        <i class="fas fa-cog"></i><span class="d-none d-lg-inline ms-1">Quản lý</span>
+                    </a>
+                    <a asp-controller="Book" asp-action="Create" class="btn-add-book">
+                        <i class="fas fa-plus me-1"></i>Thêm sách
+                    </a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        @if (TempData["Success"] != null)
+        {
+            <div class="container-fluid px-4 pt-3">
+                <div class="alert-toast alert-toast-success">
+                    <i class="fas fa-check-circle me-2"></i>@TempData["Success"]
+                    <button type="button" class="toast-close" onclick="this.parentElement.remove()">×</button>
+                </div>
+            </div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="container-fluid px-4 pt-3">
+                <div class="alert-toast alert-toast-error">
+                    <i class="fas fa-exclamation-circle me-2"></i>@TempData["Error"]
+                    <button type="button" class="toast-close" onclick="this.parentElement.remove()">×</button>
+                </div>
+            </div>
+        }
+        @RenderBody()
+    </main>
+
+    <!-- Footer -->
+    <footer class="main-footer">
+        <div class="container-fluid px-4">
+            <div class="row py-4">
+                <div class="col-md-4 mb-3">
+                    <h5 class="footer-brand"><i class="fas fa-book-open me-2"></i>BookStore</h5>
+                    <p class="footer-desc">Cửa hàng sách trực tuyến uy tín với hàng nghìn đầu sách chất lượng, giá tốt nhất thị trường.</p>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <h6 class="footer-title">Liên kết nhanh</h6>
+                    <ul class="footer-links">
+                        <li><a asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+                        <li><a asp-controller="Book" asp-action="Index">Quản lý sách</a></li>
+                        <li><a asp-controller="Book" asp-action="Create">Thêm sách mới</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <h6 class="footer-title">Liên hệ</h6>
+                    <p class="footer-desc"><i class="fas fa-phone me-2"></i>1900 6034</p>
+                    <p class="footer-desc"><i class="fas fa-envelope me-2"></i>support@bookstore.vn</p>
+                    <p class="footer-desc"><i class="fas fa-map-marker-alt me-2"></i>TP. Hồ Chí Minh</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© 2026 BookStore - Bản quyền thuộc về BookStore Vietnam</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

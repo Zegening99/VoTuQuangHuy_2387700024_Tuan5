@@ -1,0 +1,212 @@
+@model Tuần_5_EntityFramework.Models.Book
+@{
+    ViewData["Title"] = Model.Title + " - BookStore";
+    var categories = ViewBag.Categories as List<Tuần_5_EntityFramework.Models.Category>;
+    var selectedCategoryId = (int)(ViewBag.SelectedCategoryId ?? 0);
+}
+
+<div class="container-fluid px-4 py-3">
+    <div class="row g-3">
+        <!-- Sidebar -->
+        <div class="col-lg-2 col-md-3">
+            <div class="sidebar">
+                <div class="sidebar-header">
+                    <i class="fas fa-tags"></i> Chủ đề
+                </div>
+                <nav class="sidebar-nav">
+                    <a asp-controller="Home" asp-action="Index" class="sidebar-item">
+                        <span><i class="fas fa-border-all me-2"></i>Tất cả</span>
+                    </a>
+                    @if (categories != null)
+                    {
+                        @foreach (var cat in categories)
+                        {
+                            <a asp-controller="Home" asp-action="Index"
+                               asp-route-categoryId="@cat.CategoryId"
+                               class="sidebar-item @(selectedCategoryId == cat.CategoryId ? "active" : "")">
+                                <span><i class="fas fa-chevron-right me-2"></i>@cat.CategoryName</span>
+                                <span class="sidebar-badge">@cat.Books.Count</span>
+                            </a>
+                        }
+                    }
+                </nav>
+            </div>
+        </div>
+
+        <!-- Chi tiết sách -->
+        <div class="col-lg-10 col-md-9">
+            <!-- Breadcrumb -->
+            <nav class="mb-3" aria-label="breadcrumb">
+                <ol class="breadcrumb" style="font-size:0.85rem;">
+                    <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index" class="text-danger text-decoration-none">Trang chủ</a></li>
+                    <li class="breadcrumb-item">
+                        <a asp-controller="Home" asp-action="Index" asp-route-categoryId="@Model.CategoryId"
+                           class="text-danger text-decoration-none">@Model.Category?.CategoryName</a>
+                    </li>
+                    <li class="breadcrumb-item active text-truncate" style="max-width:300px;">@Model.Title</li>
+                </ol>
+            </nav>
+
+            <div class="detail-wrap">
+                <div class="row g-4">
+                    <!-- Cột ảnh -->
+                    <div class="col-md-3 text-center">
+                        <div class="detail-img-wrap">
+                            @if (!string.IsNullOrEmpty(Model.ImagePath))
+                            {
+                                <img src="@Model.ImagePath" alt="@Model.Title" class="detail-img" />
+                                @if (Model.DiscountPercent > 0)
+                                {
+                                    <span class="detail-discount-badge">-@Model.DiscountPercent%</span>
+                                }
+                            }
+                            else
+                            {
+                                <div style="width:200px;height:260px;background:linear-gradient(135deg,#f0f2f5,#e9ecef);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto;color:#adb5bd;">
+                                    <i class="fas fa-book" style="font-size:4rem;margin-bottom:0.5rem;"></i>
+                                    <small>Chưa có ảnh bìa</small>
+                                </div>
+                            }
+                        </div>
+                        <!-- Nút hành động dưới ảnh -->
+                        <div class="mt-3 d-flex flex-column gap-2">
+                            <a asp-controller="Book" asp-action="Edit" asp-route-id="@Model.BookId"
+                               class="btn-secondary-custom text-center w-100" style="border-radius:8px; padding:0.5rem 1rem;">
+                                <i class="fas fa-pencil me-1"></i>Chỉnh sửa
+                            </a>
+                            <a asp-controller="Book" asp-action="Delete" asp-route-id="@Model.BookId"
+                               class="btn text-danger border-danger text-center w-100" style="border-radius:8px; padding:0.5rem 1rem; font-weight:600; font-size:0.88rem;">
+                                <i class="fas fa-trash me-1"></i>Xóa sách
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Cột thông tin -->
+                    <div class="col-md-9">
+                        <h1 class="detail-title">@Model.Title</h1>
+                        <p class="detail-author">
+                            Tác giả: <a asp-controller="Home" asp-action="Index">@Model.Author</a>
+                        </p>
+
+                        <!-- Chủ đề -->
+                        <div class="mb-2">
+                            <span style="background:rgba(192,57,43,0.1);color:var(--primary);padding:0.2rem 0.7rem;border-radius:50px;font-size:0.78rem;font-weight:600;">
+                                <i class="fas fa-tag me-1"></i>@Model.Category?.CategoryName
+                            </span>
+                        </div>
+
+                        <!-- Giá -->
+                        <div class="detail-price-wrap">
+                            <span class="detail-price">@Model.Price.ToString("N0")₫</span>
+                            @if (Model.OriginalPrice.HasValue && Model.OriginalPrice > Model.Price)
+                            {
+                                <span class="detail-original-price">@Model.OriginalPrice.Value.ToString("N0")₫</span>
+                                <span class="detail-discount-pct">-@Model.DiscountPercent%</span>
+                            }
+                        </div>
+
+                        <!-- Thông tin chi tiết -->
+                        <div class="detail-meta mb-3">
+                            <table>
+                                @if (!string.IsNullOrEmpty(Model.Genre))
+                                {
+                                    <tr>
+                                        <td>Thể loại giao hàng:</td>
+                                        <td>@Model.Genre</td>
+                                    </tr>
+                                }
+                                @if (!string.IsNullOrEmpty(Model.DeliveryTime))
+                                {
+                                    <tr>
+                                        <td>Thời gian giao hàng:</td>
+                                        <td>@Model.DeliveryTime <span class="text-danger ms-1">Xem thêm</span></td>
+                                    </tr>
+                                }
+                                <tr>
+                                    <td>Số lượng còn lại:</td>
+                                    <td>
+                                        @if (Model.Quantity > 10)
+                                        {
+                                            <span class="stock-badge stock-in"><i class="fas fa-check me-1"></i>Còn @Model.Quantity cuốn</span>
+                                        }
+                                        else if (Model.Quantity > 0)
+                                        {
+                                            <span class="stock-badge stock-low"><i class="fas fa-exclamation me-1"></i>Còn @Model.Quantity cuốn (sắp hết)</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="stock-badge stock-out"><i class="fas fa-times me-1"></i>Hết hàng</span>
+                                        }
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+
+                        <!-- Chọn số lượng -->
+                        <div class="d-flex align-items-center gap-3 mb-4">
+                            <span style="font-weight:600; font-size:0.9rem; color:var(--text-secondary);">Số lượng:</span>
+                            <div class="qty-wrap">
+                                <button class="qty-btn" onclick="changeQty(-1)" id="btn-minus">−</button>
+                                <input type="number" class="qty-input" id="qty-input" value="1" min="1" max="@Model.Quantity" />
+                                <button class="qty-btn" onclick="changeQty(1)" id="btn-plus">+</button>
+                            </div>
+                        </div>
+
+                        <!-- Nút mua -->
+                        @if (Model.Quantity > 0)
+                        {
+                            <div class="d-flex flex-wrap gap-3">
+                                <button class="btn-add-cart" onclick="showToast('Đã thêm vào giỏ hàng!')">
+                                    <i class="fas fa-shopping-cart"></i>Thêm vào giỏ hàng
+                                </button>
+                                <button class="btn-buy-now" onclick="showToast('Chức năng đang phát triển!')">
+                                    <i class="fas fa-bolt"></i>Mua ngay
+                                </button>
+                            </div>
+                        }
+                        else
+                        {
+                            <button class="btn-add-cart" disabled style="opacity:0.5; cursor:not-allowed;">
+                                <i class="fas fa-times-circle"></i>Hết hàng
+                            </button>
+                        }
+
+                        <!-- Mô tả -->
+                        @if (!string.IsNullOrEmpty(Model.Description))
+                        {
+                            <div class="mt-4 pt-3 border-top">
+                                <h6 style="font-weight:700; margin-bottom:0.8rem;">
+                                    <i class="fas fa-info-circle text-danger me-2"></i>Mô tả sách
+                                </h6>
+                                <p style="font-size:0.9rem; color:var(--text-secondary); line-height:1.7;">
+                                    @Model.Description
+                                </p>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function changeQty(delta) {
+            const input = document.getElementById('qty-input');
+            const max = parseInt(input.max) || 99;
+            let val = parseInt(input.value) + delta;
+            if (val < 1) val = 1;
+            if (val > max) val = max;
+            input.value = val;
+        }
+        function showToast(msg) {
+            const div = document.createElement('div');
+            div.className = 'alert-toast alert-toast-success';
+            div.style.cssText = 'position:fixed;bottom:2rem;right:2rem;z-index:9999;min-width:280px;';
+            div.innerHTML = '<i class="fas fa-check-circle me-2"></i>' + msg;
+            document.body.appendChild(div);
+            setTimeout(() => div.remove(), 3000);
+        }
+    </script>
+}

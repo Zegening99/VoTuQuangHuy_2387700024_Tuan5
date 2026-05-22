@@ -1,0 +1,125 @@
+@model List<Tuần_5_EntityFramework.Models.Book>
+@{
+    ViewData["Title"] = "Trang chủ - BookStore";
+    var categories = ViewBag.Categories as List<Tuần_5_EntityFramework.Models.Category>;
+    var selectedCategoryId = (int)(ViewBag.SelectedCategoryId ?? 0);
+    var searchTerm = ViewBag.SearchTerm as string;
+}
+
+<div class="container-fluid px-4 py-3">
+    <div class="row g-3">
+        <!-- Sidebar: Chủ đề -->
+        <div class="col-lg-2 col-md-3">
+            <div class="sidebar">
+                <div class="sidebar-header">
+                    <i class="fas fa-tags"></i> Chủ đề
+                </div>
+                <nav class="sidebar-nav">
+                    <a asp-controller="Home" asp-action="Index"
+                       class="sidebar-item @(selectedCategoryId == 0 ? "active" : "")">
+                        <span><i class="fas fa-border-all me-2"></i>Tất cả</span>
+                        <span class="sidebar-badge">@ViewBag.TotalBooks</span>
+                    </a>
+                    @if (categories != null)
+                    {
+                        @foreach (var cat in categories)
+                        {
+                            <a asp-controller="Home" asp-action="Index"
+                               asp-route-categoryId="@cat.CategoryId"
+                               class="sidebar-item @(selectedCategoryId == cat.CategoryId ? "active" : "")">
+                                <span><i class="fas fa-chevron-right me-2"></i>@cat.CategoryName</span>
+                                <span class="sidebar-badge">@cat.Books.Count</span>
+                            </a>
+                        }
+                    }
+                </nav>
+            </div>
+        </div>
+
+        <!-- Nội dung chính: Danh sách sách -->
+        <div class="col-lg-10 col-md-9">
+            <!-- Tiêu đề trang -->
+            <div class="page-title">
+                <i class="fas fa-book text-danger"></i>
+                @if (selectedCategoryId > 0 && categories != null)
+                {
+                    var cat = categories.FirstOrDefault(c => c.CategoryId == selectedCategoryId);
+                    <span>@(cat?.CategoryName ?? "Sách") <small class="text-muted fw-normal" style="font-size:0.9rem;">(@Model.Count cuốn)</small></span>
+                }
+                else
+                {
+                    <span>Tất cả sách <small class="text-muted fw-normal" style="font-size:0.9rem;">(@Model.Count cuốn)</small></span>
+                }
+
+                <a asp-controller="Book" asp-action="Create" class="btn-add-book ms-auto" style="font-size:0.82rem; padding:0.4rem 1rem;">
+                    <i class="fas fa-plus me-1"></i>Thêm sách
+                </a>
+            </div>
+
+            <!-- Lưới sách -->
+            @if (Model.Any())
+            {
+                <div class="row row-cols-2 row-cols-sm-3 row-cols-lg-4 row-cols-xl-5 g-3">
+                    @foreach (var book in Model)
+                    {
+                        <div class="col">
+                            <div class="book-card">
+                                <!-- Ảnh -->
+                                <div class="book-card-img-wrap">
+                                    @if (!string.IsNullOrEmpty(book.ImagePath))
+                                    {
+                                        <img src="@book.ImagePath" alt="@book.Title" class="book-card-img" />
+                                    }
+                                    else
+                                    {
+                                        <div class="book-card-placeholder">
+                                            <i class="fas fa-book"></i>
+                                            <small>Chưa có ảnh</small>
+                                        </div>
+                                    }
+                                    @if (book.DiscountPercent > 0)
+                                    {
+                                        <span class="discount-badge">-@book.DiscountPercent%</span>
+                                    }
+                                </div>
+
+                                <!-- Thông tin -->
+                                <div class="book-card-body">
+                                    <div class="book-card-category">@book.Category?.CategoryName</div>
+                                    <h6 class="book-card-title">@book.Title</h6>
+                                    <p class="book-card-author">@book.Author</p>
+                                    <div class="book-card-price">
+                                        <span class="price-current">@book.Price.ToString("N0")₫</span>
+                                        @if (book.OriginalPrice.HasValue && book.OriginalPrice > book.Price)
+                                        {
+                                            <span class="price-original">@book.OriginalPrice.Value.ToString("N0")₫</span>
+                                        }
+                                    </div>
+                                    <div class="book-card-actions">
+                                        <a asp-controller="Home" asp-action="Detail" asp-route-id="@book.BookId"
+                                           class="btn-detail">Chi tiết</a>
+                                        <a asp-controller="Book" asp-action="Edit" asp-route-id="@book.BookId"
+                                           class="btn-edit-sm" title="Sửa"><i class="fas fa-pencil"></i></a>
+                                        <a asp-controller="Book" asp-action="Delete" asp-route-id="@book.BookId"
+                                           class="btn-delete-sm" title="Xóa"><i class="fas fa-trash"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="empty-state">
+                    <i class="fas fa-book-open"></i>
+                    <h5>Chưa có sách nào</h5>
+                    <p>Hãy thêm sách đầu tiên vào hệ thống!</p>
+                    <a asp-controller="Book" asp-action="Create" class="btn-primary-custom mt-2">
+                        <i class="fas fa-plus me-1"></i>Thêm sách ngay
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</div>
